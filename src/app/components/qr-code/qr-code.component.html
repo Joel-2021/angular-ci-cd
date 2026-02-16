@@ -1,0 +1,265 @@
+<mat-card class="qr-container">
+  <div class="qr-preview" #canvas></div>
+
+  <mat-accordion multi class="controls">
+
+    <!-- ==================== Basic Settings ==================== -->
+    <mat-expansion-panel expanded>
+      <mat-expansion-panel-header>
+        <mat-panel-title>Basic Settings</mat-panel-title>
+      </mat-expansion-panel-header>
+
+      <div class="section">
+        <mat-form-field appearance="outline">
+          <mat-label>QR Data / URL</mat-label>
+          <input matInput [(ngModel)]="data" (input)="updateQRCode()" placeholder="Enter text or URL" />
+        </mat-form-field>
+
+        <div class="row">
+          <mat-form-field appearance="outline">
+            <mat-label>Width</mat-label>
+            <input matInput type="number" [(ngModel)]="width" (input)="updateQRCode()" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Height</mat-label>
+            <input matInput type="number" [(ngModel)]="height" (input)="updateQRCode()" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Margin</mat-label>
+            <input matInput type="number" [(ngModel)]="margin" (input)="updateQRCode()" />
+          </mat-form-field>
+        </div>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Renderer Type</mat-label>
+          <mat-select [(value)]="canvasType" (selectionChange)="updateQRCode()">
+            <mat-option value="canvas">Canvas</mat-option>
+            <mat-option value="svg">SVG</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </mat-expansion-panel>
+
+    <!-- ==================== QR Options ==================== -->
+    <mat-expansion-panel>
+      <mat-expansion-panel-header>
+        <mat-panel-title>QR Options</mat-panel-title>
+      </mat-expansion-panel-header>
+
+      <div class="row">
+        <mat-form-field appearance="outline">
+          <mat-label>Type Number</mat-label>
+          <input matInput type="number" [(ngModel)]="typeNumber" (input)="updateQRCode()" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Mode</mat-label>
+          <mat-select [(value)]="mode" (selectionChange)="updateQRCode()">
+            <mat-option value="Byte">Byte</mat-option>
+            <mat-option value="Numeric">Numeric</mat-option>
+            <mat-option value="Alphanumeric">Alphanumeric</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Error Correction Level</mat-label>
+          <mat-select [(value)]="errorCorrectionLevel" (selectionChange)="updateQRCode()">
+            <mat-option value="L">L</mat-option>
+            <mat-option value="M">M</mat-option>
+            <mat-option value="Q">Q</mat-option>
+            <mat-option value="H">H</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </mat-expansion-panel>
+
+    <!-- ==================== Image Options ==================== -->
+    <mat-expansion-panel>
+      <mat-expansion-panel-header>
+        <mat-panel-title>Image Options</mat-panel-title>
+      </mat-expansion-panel-header>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Image URL</mat-label>
+        <input matInput [(ngModel)]="imageUrl" (input)="updateQRCode()" placeholder="https://example.com/logo.png" />
+      </mat-form-field>
+
+      <div class="row">
+        <mat-form-field appearance="outline">
+          <mat-label>Image Size (0-1)</mat-label>
+          <input matInput type="number" step="0.1" [(ngModel)]="imageSize" (input)="updateQRCode()" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Image Margin</mat-label>
+          <input matInput type="number" [(ngModel)]="imageMargin" (input)="updateQRCode()" />
+        </mat-form-field>
+      </div>
+
+      <mat-slide-toggle [(ngModel)]="hideBackgroundDots" (change)="updateQRCode()">
+        Hide Background Dots
+      </mat-slide-toggle>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Cross Origin</mat-label>
+        <mat-select [(value)]="crossOrigin" (selectionChange)="updateQRCode()">
+          <mat-option value="anonymous">Anonymous</mat-option>
+          <mat-option value="use-credentials">Use Credentials</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </mat-expansion-panel>
+
+    <!-- ==================== Dots Options ==================== -->
+    <mat-expansion-panel>
+      <mat-expansion-panel-header>
+        <mat-panel-title>Dots Options</mat-panel-title>
+      </mat-expansion-panel-header>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Dot Type</mat-label>
+        <mat-select [(value)]="dotType" (selectionChange)="updateQRCode()">
+          <mat-option value="square">Square</mat-option>
+          <mat-option value="dots">Dots</mat-option>
+          <mat-option value="extra-rounded">Extra Rounded</mat-option>
+          <mat-option value="rounded">Rounded</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-slide-toggle [(ngModel)]="useDotGradient" (change)="updateQRCode()">Use Gradient</mat-slide-toggle>
+
+      <ng-container *ngIf="!useDotGradient">
+        <mat-form-field appearance="outline">
+          <mat-label>Dot Color</mat-label>
+          <input matInput type="color" [(ngModel)]="dotColor" (input)="updateQRCode()" />
+        </mat-form-field>
+      </ng-container>
+
+      <ng-container *ngIf="useDotGradient">
+        <div class="gradient-settings">
+          <mat-form-field appearance="outline">
+            <mat-label>Gradient Type</mat-label>
+            <mat-select [(value)]="dotGradientType" (selectionChange)="updateQRCode()">
+              <mat-option value="linear">Linear</mat-option>
+              <mat-option value="radial">Radial</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Rotation</mat-label>
+            <input matInput type="number" [(ngModel)]="dotGradientRotation" (input)="updateQRCode()" />
+          </mat-form-field>
+
+          <div class="row">
+            <div *ngFor="let stop of dotGradientColorStops; let i=index" class="color-stop">
+              <mat-form-field appearance="outline">
+                <mat-label>Offset</mat-label>
+                <input matInput type="number" [(ngModel)]="stop.offset" (input)="updateQRCode()" />
+              </mat-form-field>
+              <input type="color" [(ngModel)]="stop.color" (input)="updateQRCode()" />
+            </div>
+          </div>
+        </div>
+      </ng-container>
+    </mat-expansion-panel>
+
+    <!-- ==================== Corners Square ==================== -->
+    <mat-expansion-panel>
+      <mat-expansion-panel-header>
+        <mat-panel-title>Corners Square Options</mat-panel-title>
+      </mat-expansion-panel-header>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Type</mat-label>
+        <mat-select [(value)]="cornerSquareType" (selectionChange)="updateQRCode()">
+          <mat-option value="square">Square</mat-option>
+          <mat-option value="extra-rounded">Extra Rounded</mat-option>
+          <mat-option value="dot">Dot</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-slide-toggle [(ngModel)]="useCornerSquareGradient" (change)="updateQRCode()">Use Gradient</mat-slide-toggle>
+
+      <ng-container *ngIf="!useCornerSquareGradient">
+        <mat-form-field appearance="outline">
+          <mat-label>Color</mat-label>
+          <input matInput type="color" [(ngModel)]="cornerSquareColor" (input)="updateQRCode()" />
+        </mat-form-field>
+      </ng-container>
+
+      <ng-container *ngIf="useCornerSquareGradient">
+        <div class="gradient-settings">
+          <mat-form-field appearance="outline">
+            <mat-label>Gradient Type</mat-label>
+            <mat-select [(value)]="cornerSquareGradientType" (selectionChange)="updateQRCode()">
+              <mat-option value="linear">Linear</mat-option>
+              <mat-option value="radial">Radial</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Rotation</mat-label>
+            <input matInput type="number" [(ngModel)]="cornerSquareGradientRotation" (input)="updateQRCode()" />
+          </mat-form-field>
+
+          <div class="row">
+            <div *ngFor="let stop of cornerSquareGradientColorStops" class="color-stop">
+              <mat-form-field appearance="outline">
+                <mat-label>Offset</mat-label>
+                <input matInput type="number" [(ngModel)]="stop.offset" (input)="updateQRCode()" />
+              </mat-form-field>
+              <input type="color" [(ngModel)]="stop.color" (input)="updateQRCode()" />
+            </div>
+          </div>
+        </div>
+      </ng-container>
+    </mat-expansion-panel>
+
+    <!-- ==================== Background ==================== -->
+    <mat-expansion-panel>
+      <mat-expansion-panel-header>
+        <mat-panel-title>Background</mat-panel-title>
+      </mat-expansion-panel-header>
+
+      <mat-slide-toggle [(ngModel)]="useBackgroundGradient" (change)="updateQRCode()">Use Gradient</mat-slide-toggle>
+
+      <ng-container *ngIf="!useBackgroundGradient">
+        <mat-form-field appearance="outline">
+          <mat-label>Color</mat-label>
+          <input matInput type="color" [(ngModel)]="backgroundColor" (input)="updateQRCode()" />
+        </mat-form-field>
+      </ng-container>
+
+      <ng-container *ngIf="useBackgroundGradient">
+        <div class="gradient-settings">
+          <mat-form-field appearance="outline">
+            <mat-label>Gradient Type</mat-label>
+            <mat-select [(value)]="backgroundGradientType" (selectionChange)="updateQRCode()">
+              <mat-option value="linear">Linear</mat-option>
+              <mat-option value="radial">Radial</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Rotation</mat-label>
+            <input matInput type="number" [(ngModel)]="backgroundGradientRotation" (input)="updateQRCode()" />
+          </mat-form-field>
+
+          <div class="row">
+            <div *ngFor="let stop of backgroundGradientColorStops" class="color-stop">
+              <mat-form-field appearance="outline">
+                <mat-label>Offset</mat-label>
+                <input matInput type="number" [(ngModel)]="stop.offset" (input)="updateQRCode()" />
+              </mat-form-field>
+              <input type="color" [(ngModel)]="stop.color" (input)="updateQRCode()" />
+            </div>
+          </div>
+        </div>
+      </ng-container>
+    </mat-expansion-panel>
+
+      <div class="actions">
+        <button mat-raised-button color="primary" (click)="download()">Download</button>
+      </div>
+  </mat-accordion>
+
+
+</mat-card>
